@@ -45,6 +45,9 @@ inkan/
 Domain **useinkan.com**, X **@useinkan**, display name "INKAN 印鑑".
 At deploy: set `NEXT_PUBLIC_SITE_URL=https://useinkan.com` and send www and the platform alias to the apex with a 308.
 The X account is linked in the header, mobile menu, footer and Twitter card metadata (`src/lib/social.ts`).
+Hosting: Vercel, connected to this repository. Every push to `main` deploys to production; the project's Root Directory
+is `web`. Until the registries are deployed the site runs in pre-launch mode: pages render, stats show "—", and the
+register and run APIs answer "That chain is not live yet".
 
 ## $INKAN token page
 `/token` is hidden (404, no menu/footer/sitemap link) until `NEXT_PUBLIC_TOKEN_CA` is set. At launch set `NEXT_PUBLIC_TOKEN_CA`,
