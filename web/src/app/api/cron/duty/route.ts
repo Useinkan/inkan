@@ -6,8 +6,9 @@ export const maxDuration = 300;
 /** Scheduled duty: set and commit the next paper, sit and grade any exam that has opened. */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
+  // production always needs the secret: without one set, nobody may run the duty ("Bearer undefined" must not pass)
   if (process.env.NODE_ENV === "production" || secret) {
-    if (req.headers.get("authorization") !== `Bearer ${secret}`) return json({ error: "unauthorized" }, 401);
+    if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return json({ error: "unauthorized" }, 401);
   }
   const log: DutyLog = [];
   let ok = true;
