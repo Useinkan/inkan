@@ -1,0 +1,843 @@
+@import "tailwindcss";
+
+/*
+  INKAN — the seal room.
+  Field: celadon glaze. Object: tianhuang seal stone (amber). Mark: vermilion seal paste.
+  Paper: washi. Night: inkstone.
+*/
+@theme {
+  --color-field: #bac6b5; /* celadon, the page */
+  --color-field-2: #a9b7a4; /* deeper glaze, panels */
+  --color-field-3: #ccd5c8; /* pale glaze, raised surfaces */
+  --color-ink: #17201b; /* inkstone, text */
+  --color-ink-2: #2a352f;
+  --color-ink-3: #3f4c44;
+  --color-stone: #d39a3c; /* tianhuang amber */
+  --color-stone-deep: #8f5f18;
+  --color-shu: #b8321f; /* seal paste */
+  --color-shu-deep: #8e2414;
+  --color-washi: #f2eee3; /* paper, only where something is printed */
+  --color-night: #121915; /* inkstone sections */
+  --color-night-2: #1c2520;
+
+  /* legacy names kept so older views follow the new palette */
+  --color-paper: #bac6b5;
+  --color-paper-2: #a9b7a4;
+  --color-paper-3: #ccd5c8;
+  --color-rule: #8b9c88;
+  --color-shu-wash: #e6c7ba;
+
+  --font-display: var(--font-archivo), var(--font-brush-kanji), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), var(--font-mincho-kanji), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+  --font-brush: var(--font-brush-kanji), serif;
+
+  --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-field);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+  background: var(--color-field);
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* glaze: light falling across a celadon surface, with grain */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1400px 900px at 70% -20%, rgba(255, 255, 255, 0.3), transparent 60%),
+    radial-gradient(900px 700px at -10% 110%, rgba(23, 32, 27, 0.14), transparent 60%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.09  0 0 0 0 0.13  0 0 0 0 0.11  0 0 0 .10 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* lift page content above the grain; in the base layer so utilities like `fixed` still win.
+   The Reown wallet modal is a shadow host: a page rule would beat its own fixed overlay, so it is left out. */
+@layer base {
+  body > :not(w3m-modal) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+::selection {
+  background: var(--color-shu);
+  color: var(--color-washi);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-shu);
+  outline-offset: 3px;
+}
+
+/* --- type --------------------------------------------------------------- */
+
+/* the wide, cut-metal voice: headings */
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+/* the widest cut, for the hero thesis only */
+@utility display-xl {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 820;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+/* the hand: brush kanji */
+@utility brush {
+  font-family: var(--font-brush);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@utility tate {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.2em;
+}
+
+@utility hatch {
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(23, 32, 27, 0.08) 6px 7px);
+}
+
+/* a glazed surface: raised panel with soft depth instead of hairline boxes */
+@utility glaze {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 rgba(23, 32, 27, 0.08),
+    0 1px 2px rgba(23, 32, 27, 0.08),
+    0 24px 48px -28px rgba(23, 32, 27, 0.45);
+  border-radius: 18px;
+}
+
+/* printed paper */
+@utility washi {
+  background-color: var(--color-washi);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.5  0 0 0 0 0.4  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+  box-shadow:
+    0 1px 1px rgba(23, 32, 27, 0.08),
+    0 30px 60px -30px rgba(23, 32, 27, 0.55);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- motion ------------------------------------------------------------- */
+
+@keyframes press {
+  0% {
+    transform: scale(1.35) rotate(var(--tilt, -6deg));
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.96) rotate(var(--tilt, -6deg));
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.02) rotate(var(--tilt, -6deg));
+  }
+  100% {
+    transform: scale(1) rotate(var(--tilt, -6deg));
+    opacity: 1;
+  }
+}
+
+.pressed {
+  animation: press 0.7s var(--ease-press) both;
+  animation-delay: var(--delay, 0.25s);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.rise {
+  animation: rise 0.9s var(--ease-press) both;
+  animation-delay: var(--delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressed,
+  .rise {
+    animation: none;
+  }
+}
+
+/* older views use font-display for headings: give them the new cut */
+.font-display {
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+/* --- scrolling ---------------------------------------------------------- */
+
+/* a thin ink scrollbar on the glaze, vermilion when held */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 32, 27, 0.35) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: rgba(23, 32, 27, 0.28);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+  transition: background-color 0.2s;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(23, 32, 27, 0.5);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-shu);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* inner scrolling areas (tables, code) get the hairline version */
+.scroll-x {
+  scrollbar-width: thin;
+}
+.scroll-x::-webkit-scrollbar {
+  height: 6px;
+}
+
+/* --- small motion vocabulary -------------------------------------------- */
+
+/* arrows and icons inside a hovered link or button nudge along their direction */
+.nudge {
+  transition: transform 0.35s var(--ease-press);
+}
+.group:hover .nudge,
+.group:focus-visible .nudge {
+  transform: translateX(4px);
+}
+.group:hover .nudge-up,
+.group:focus-visible .nudge-up {
+  transform: translate(3px, -3px);
+}
+
+/* pressable: buttons sink a little when pressed, like a seal */
+.press {
+  transition:
+    transform 0.25s var(--ease-press),
+    background-color 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+.press:active {
+  transform: scale(0.965);
+}
+
+/* an ink underline that draws in from the left */
+.ink-link {
+  background-image: linear-gradient(var(--color-shu), var(--color-shu));
+  background-size: 0% 2px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.45s var(--ease-press), color 0.25s;
+}
+.ink-link:hover,
+.ink-link:focus-visible {
+  background-size: 100% 2px;
+}
+
+/* scroll cue: a stone that keeps pressing its mark */
+@keyframes cue-press {
+  0%,
+  15% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(9px);
+  }
+  55% {
+    transform: translateY(9px);
+  }
+  85%,
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes cue-mark {
+  0%,
+  44% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.cue-stone {
+  animation: cue-press 2.2s var(--ease-press) infinite;
+}
+.cue-mark {
+  transform-origin: center;
+  animation: cue-mark 2.2s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cue-stone,
+  .cue-mark {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- split-flap countdown */
+.flip {
+  --flip-h: 1.18em;
+  position: relative;
+  display: inline-block;
+  width: 0.78em;
+  height: var(--flip-h);
+  perspective: 6em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-washi);
+}
+.flip-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #26302a, var(--color-ink));
+  backface-visibility: hidden;
+}
+.flip-half > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--flip-h);
+  line-height: var(--flip-h);
+  text-align: center;
+}
+.flip-top {
+  top: 0;
+  border-radius: 0.1em 0.1em 0 0;
+  transform-origin: 50% 100%;
+}
+.flip-top > span {
+  top: 0;
+}
+.flip-bottom {
+  bottom: 0;
+  border-radius: 0 0 0.1em 0.1em;
+  transform-origin: 50% 0;
+  background: linear-gradient(180deg, var(--color-ink), #121915);
+}
+.flip-bottom > span {
+  bottom: 0;
+}
+/* the hinge line */
+.flip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 3;
+}
+.flip-fold {
+  z-index: 2;
+  animation: flip-fold 0.28s cubic-bezier(0.55, 0, 0.9, 0.5) forwards;
+}
+.flip-land {
+  z-index: 2;
+  transform: rotateX(90deg);
+  animation: flip-land 0.3s 0.26s cubic-bezier(0.2, 0.8, 0.3, 1.25) forwards;
+}
+@keyframes flip-fold {
+  to {
+    transform: rotateX(-90deg);
+    filter: brightness(0.6);
+  }
+}
+@keyframes flip-land {
+  from {
+    transform: rotateX(90deg);
+    filter: brightness(1.5);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+.flip-colon {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-shu);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-fold,
+  .flip-land {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
+}
+
+/* ---------------------------------------------------------------- intro: the first press of a visit */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  background: var(--color-field);
+  pointer-events: none;
+  clip-path: inset(0 0 0 0);
+  animation: intro-lift 0.85s cubic-bezier(0.76, 0, 0.24, 1) 1.3s forwards;
+}
+html[data-intro="seen"] .intro {
+  display: none;
+}
+.intro-stamp {
+  position: relative;
+  animation: intro-press 0.7s var(--ease-press) 0.15s both;
+}
+/* paste squeezed out round the stone as it lands */
+.intro-stamp::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 14px;
+  background: var(--color-shu);
+  opacity: 0;
+  animation: intro-ring 1s ease-out 0.5s both;
+  z-index: -1;
+}
+.intro-word {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  animation: rise 0.7s var(--ease-press) 0.6s both;
+}
+.intro-word .brush {
+  font-size: 20px;
+  letter-spacing: 0.1em;
+}
+@keyframes intro-press {
+  0% {
+    opacity: 0;
+    transform: scale(1.55) rotate(-9deg);
+    filter: blur(8px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.93) rotate(-2deg);
+    filter: blur(0);
+  }
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+}
+@keyframes intro-ring {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+@keyframes intro-lift {
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/* ---------------------------------------------------------------- page change: a sheet of ink lifts off */
+.ink-wipe {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 100vh;
+  z-index: 45;
+  background: var(--color-ink);
+  pointer-events: none;
+  transform: translateY(-115%);
+  animation: ink-lift 0.75s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+/* its brushed trailing edge */
+.ink-wipe::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 7vh;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 80' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1200V22C1130 40 1080 18 1010 34S880 70 800 44 690 20 610 38 470 76 390 50 260 18 180 42 60 64 0 40Z' fill='%2317201b'/%3E%3C/svg%3E")
+    center top / 100% 100% no-repeat;
+}
+.ink-wipe::before {
+  content: "印";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-brush);
+  font-size: 64px;
+  color: var(--color-shu);
+  opacity: 0.9;
+}
+@keyframes ink-lift {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-115%);
+  }
+}
+.page-enter {
+  animation: page-enter 0.9s var(--ease-press) 0.2s both;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---------------------------------------------------------------- headings rise out of a mask */
+main h1 {
+  animation: mask-up 1s var(--ease-press) 0.35s both;
+}
+html[data-intro="play"] main h1 {
+  animation-delay: 1.75s;
+}
+@keyframes mask-up {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.35em);
+  }
+  to {
+    clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
+    transform: none;
+  }
+}
+.reveal {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(0.4em);
+  transition:
+    clip-path 1s var(--ease-press),
+    transform 1s var(--ease-press);
+}
+.reveal.is-in {
+  clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .ink-wipe {
+    display: none;
+  }
+  .page-enter,
+  main h1 {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- live ticker */
+.ticker-track {
+  animation: ticker linear infinite;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-dot {
+  animation: ticker-dot 1.6s ease-in-out infinite;
+}
+@keyframes ticker-dot {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track,
+  .ticker-dot {
+    animation: none;
+  }
+  .ticker {
+    overflow-x: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- night (夜) */
+/* Ink and paper trade places: text turns pale on dark glaze, and what was printed on ink stays legible. */
+html[data-theme="night"] {
+  color-scheme: dark;
+  --color-field: #141b17;
+  --color-field-2: #1b231e;
+  --color-field-3: #232c26;
+  --color-ink: #ebe6d8;
+  --color-ink-2: #c6c1b2;
+  --color-ink-3: #939b90;
+  --color-washi: #141b17;
+  --color-night: #e7e1d1;
+  --color-night-2: #d9d2c0;
+  --color-shu: #d24a30;
+  --color-paper: #141b17;
+  --color-paper-2: #1b231e;
+  --color-paper-3: #232c26;
+  --color-rule: #3c4740;
+  --color-shu-wash: #4a2a22;
+}
+/* paper, certificates and the lacquer box keep their daytime inks */
+html[data-theme="night"] :is(.day, .washi) {
+  --color-field: #bac6b5;
+  --color-field-2: #a9b7a4;
+  --color-field-3: #ccd5c8;
+  --color-ink: #17201b;
+  --color-ink-2: #2a352f;
+  --color-ink-3: #3f4c44;
+  --color-washi: #f2eee3;
+  --color-night: #121915;
+  --color-night-2: #1c2520;
+  --color-shu: #b8321f;
+  --color-paper: #bac6b5;
+  --color-rule: #8b9c88;
+  --color-shu-wash: #e6c7ba;
+}
+html[data-theme="night"] .washi {
+  background-color: #f2eee3;
+}
+html[data-theme="night"] .glaze {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 24px 48px -28px rgba(0, 0, 0, 0.8);
+}
+html.theme-fade,
+html.theme-fade * {
+  transition:
+    background-color 0.5s ease,
+    color 0.5s ease,
+    border-color 0.5s ease !important;
+}
+
+/* ---------------------------------------------------------------- how it works: the life of a seal */
+.life-line {
+  width: 80%;
+}
+.life-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-shu);
+  transform-origin: left;
+  animation: life-ink 6s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes life-ink {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  80% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+.life-dot {
+  opacity: 0;
+  transform: scale(0.4);
+  animation: life-dot 6s ease-out infinite;
+  animation-delay: calc(var(--i) * 1.2s);
+}
+@keyframes life-dot {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  6% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  14%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .life-line::after,
+  .life-dot {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- loading: the seal presses while the chain is read */
+.loader-stamp {
+  animation: loader-press 1.4s var(--ease-press) infinite;
+}
+.loader-ring {
+  width: 72px;
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(23, 32, 27, 0.22), transparent);
+  animation: loader-shadow 1.4s var(--ease-press) infinite;
+}
+@keyframes loader-press {
+  0%,
+  100% {
+    transform: translateY(-14px) rotate(-4deg);
+  }
+  45% {
+    transform: translateY(0) rotate(-2deg) scale(0.97, 1.02);
+  }
+  55% {
+    transform: translateY(0) rotate(-2deg) scale(1.03, 0.96);
+  }
+}
+@keyframes loader-shadow {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+.loader-line {
+  animation: loader-line 1.6s ease-in-out infinite;
+}
+@keyframes loader-line {
+  50% {
+    opacity: 0.4;
+  }
+}
+.loader-dots span {
+  animation: loader-dot 1.2s infinite;
+}
+.loader-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.loader-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes loader-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.2;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-stamp,
+  .loader-ring,
+  .loader-line,
+  .loader-dots span {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- skip link: hidden until a keyboard reaches it */
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-washi);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(-160%);
+  transition: transform 0.25s var(--ease-press);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
