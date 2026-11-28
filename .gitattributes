@@ -1,0 +1,2 @@
+# forge-std is a vendored test library, not INKAN code: keep it out of the language stats
+contracts/lib/** linguist-vendored
