@@ -44,7 +44,8 @@ inkan/
 ## Name, domain, X
 Domain **useinkan.com**, X **@useinkan**, display name "INKAN 印鑑".
 At deploy: set `NEXT_PUBLIC_SITE_URL=https://useinkan.com` and send www and the platform alias to the apex with a 308.
-The X account is linked in the header, mobile menu, footer and Twitter card metadata (`src/lib/social.ts`).
+The X account is linked in the header, mobile menu, footer and Twitter card metadata (`src/lib/social.ts`); the public
+GitHub repository (github.com/Useinkan/inkan) is linked beside it in the header, mobile menu and footer.
 Hosting: Vercel, connected to this repository. Every push to `main` deploys to production; the project's Root Directory
 is `web`. Without registry addresses the site runs in pre-launch mode: pages render, stats show "—", and the register
 and run APIs answer "That chain is not live yet". The mainnet registries are listed in the README.

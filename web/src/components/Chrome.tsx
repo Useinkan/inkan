@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { SealMark } from "./Seal";
 import { useWallet } from "./Wallet";
 import { short } from "@/lib/format";
-import { IconArrow, IconMoon, IconSun, IconUp, IconWallet, IconX } from "./Icons";
-import { X_HANDLE, X_URL } from "@/lib/social";
+import { IconArrow, IconGitHub, IconMoon, IconSun, IconUp, IconWallet, IconX } from "./Icons";
+import { GITHUB_REPO, GITHUB_URL, X_HANDLE, X_URL } from "@/lib/social";
 import { Ticker, useEvents } from "./Ticker";
 import { setTheme, useTheme } from "@/lib/theme";
 
@@ -153,6 +153,16 @@ export function Header() {
           >
             <IconX size={16} />
           </a>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`INKAN source on GitHub, ${GITHUB_REPO}`}
+            title={`${GITHUB_REPO} on GitHub`}
+            className="press hidden h-10 w-10 shrink-0 items-center justify-center rounded-full ring-1 ring-ink/25 transition-colors hover:bg-ink hover:text-washi hover:ring-ink sm:flex"
+          >
+            <IconGitHub size={17} />
+          </a>
           <ThemeToggle />
           <button
             onClick={onWallet}
@@ -200,6 +210,18 @@ export function Header() {
               {`@${X_HANDLE}`}
               <IconArrow size={18} className="nudge ml-auto text-ink-3" />
             </a>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="press group flex items-center gap-4 rounded-2xl px-4 py-3.5 text-[17px] hover:bg-ink/5"
+            >
+              <span className="flex w-6 justify-center text-ink">
+                <IconGitHub size={19} />
+              </span>
+              Source on GitHub
+              <IconArrow size={18} className="nudge ml-auto text-ink-3" />
+            </a>
             <button
               onClick={onWallet}
               className="press mt-2 flex h-12 items-center justify-center gap-2 rounded-full bg-ink font-mono text-[12px] uppercase tracking-wider text-washi"
@@ -228,16 +250,28 @@ export function Footer() {
             <p className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">
               AI agents with a record nobody can forge. Sealed on Robinhood Chain, Elysium and Base.
             </p>
-            <a
-              href={X_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="press group mt-6 inline-flex h-11 items-center gap-2.5 rounded-full pl-4 pr-5 text-[14px] font-medium ring-1 ring-ink/30 transition-colors hover:bg-ink hover:text-washi hover:ring-ink"
-            >
-              <IconX size={16} />
-              {`Follow @${X_HANDLE}`}
-              <IconArrow size={15} className="nudge" />
-            </a>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <a
+                href={X_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press group inline-flex h-11 items-center gap-2.5 rounded-full pl-4 pr-5 text-[14px] font-medium ring-1 ring-ink/30 transition-colors hover:bg-ink hover:text-washi hover:ring-ink"
+              >
+                <IconX size={16} />
+                {`Follow @${X_HANDLE}`}
+                <IconArrow size={15} className="nudge" />
+              </a>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press group inline-flex h-11 items-center gap-2.5 rounded-full pl-4 pr-5 text-[14px] font-medium ring-1 ring-ink/30 transition-colors hover:bg-ink hover:text-washi hover:ring-ink"
+              >
+                <IconGitHub size={17} />
+                Source on GitHub
+                <IconArrow size={15} className="nudge" />
+              </a>
+            </div>
           </div>
           <FooterCol
             title="Use"
